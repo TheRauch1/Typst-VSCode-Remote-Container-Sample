@@ -1,0 +1,59 @@
+name: Build PDF
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install system fonts
+        run: |
+          cp ./scripts/install-fonts.sh /tmp/install-fonts.sh
+          sudo bash /tmp/install-fonts.sh
+          rm -f /tmp/install-fonts.sh
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ runner.os }}-typst-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Install Typst CLI
+        run: cargo install typst-cli --locked
+
+      - name: Build PDF with Typst
+        run: typst compile doc.typ doc.pdf
+
+      - name: Upload PDF artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: doc-pdf
+          path: doc.pdf
+          if-no-files-found: error
+
+      - name: Set release timestamp
+        if: github.event_name == 'push'
+        id: release_time
+        run: echo "timestamp=$(date -u +'%Y%m%d-%H%M%S')" >> "$GITHUB_OUTPUT"
+
+      - name: Create release and upload PDF
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ steps.release_time.outputs.timestamp }}
+          name: Build ${{ steps.release_time.outputs.timestamp }}
+          files: doc.pdf

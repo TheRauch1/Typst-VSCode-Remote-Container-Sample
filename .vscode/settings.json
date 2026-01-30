@@ -1,0 +1,7 @@
+{
+    "tinymist.exportPdf": "onSave",
+    "tinymist.formatterMode": "typstyle",
+    "[typst]": {
+        "editor.formatOnSave": true
+    }
+}
