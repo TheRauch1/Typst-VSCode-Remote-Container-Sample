@@ -11,5 +11,13 @@
                 "tomoki1207.pdf"
             ]
         }
-    }
+    },
+    "features": {
+        "ghcr.io/devcontainers/features/common-utils:2": {
+            "username": "vscode",
+            "userUid": "automatic",
+            "userGid": "automatic"
+        }
+    },
+    "remoteUser": "vscode"
 }
